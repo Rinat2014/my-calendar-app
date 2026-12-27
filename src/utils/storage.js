@@ -25,6 +25,10 @@ export function normalizeEvents(arr) {
       time: e.time,
       address: e.address.trim(),
       days: Math.floor(e.days),
+      client: typeof e.client === 'string' ? e.client.trim() : '',
+      phones: Array.isArray(e.phones)
+        ? e.phones.map((p) => String(p).trim()).filter(Boolean)
+        : [],
     }));
 }
 
