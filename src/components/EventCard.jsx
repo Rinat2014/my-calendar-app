@@ -6,9 +6,57 @@ function toTelHref(phone) {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
+function buildCopyText(data) {
+  const { date, time, address, days, client, phones = [] } = data;
+  const lines = [];
+
+  if (client && client.trim()) {
+    lines.push(`Клиент: ${client.trim()}`);
+  }
+
+  phones.forEach((p) => {
+    if (p.trim()) lines.push(`Телефон: ${p.trim()}`);
+  });
+
+  lines.push(`Дата: ${formatDate(date)}`);
+  lines.push(`Время: ${time}`);
+  lines.push(`Адрес: ${address}`);
+  lines.push(`Дней: ${days}`);
+
+  return lines.join('\n');
+}
+
+async function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // переходим к фолбэку
+    }
+  }
+
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export default function EventCard({ data, onEdit, onDelete, onArchive }) {
   const { date, time, address, days, client, phones = [] } = data;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -36,6 +84,15 @@ export default function EventCard({ data, onEdit, onDelete, onArchive }) {
     fn?.(data);
   };
 
+  const handleCopy = async () => {
+    const text = buildCopyText(data);
+    const ok = await copyToClipboard(text);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   return (
     <article className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
       <div className="flex items-center gap-1.5 mb-3">
@@ -47,7 +104,6 @@ export default function EventCard({ data, onEdit, onDelete, onArchive }) {
           {days}
         </span>
 
-        {/* Кнопка меню «три точки» */}
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen((o) => !o)}
@@ -80,6 +136,12 @@ export default function EventCard({ data, onEdit, onDelete, onArchive }) {
                   Редактировать
                 </button>
               )}
+              <button
+                onClick={() => closeAndRun(handleCopy)}
+                className="w-full text-left px-3 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+              >
+                Копировать
+              </button>
 
               <div className="my-1 border-t border-gray-200" />
 
@@ -131,6 +193,10 @@ export default function EventCard({ data, onEdit, onDelete, onArchive }) {
           <dd className="text-gray-900 font-medium">{address}</dd>
         </div>
       </dl>
+
+      {copied && (
+        <p className="text-xs text-green-600 mt-2 text-right">Скопировано</p>
+      )}
     </article>
   );
 }
