@@ -1,48 +1,99 @@
 // src/components/EventCard.jsx
+import { useState, useRef, useEffect } from 'react';
 import { formatDate } from '../utils/date';
 
 function toTelHref(phone) {
-  // Оставляем только цифры и ведущий плюс
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
-export default function EventCard({ data, onEdit, onDelete }) {
+export default function EventCard({ data, onEdit, onDelete, onArchive }) {
   const { date, time, address, days, client, phones = [] } = data;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [menuOpen]);
+
+  const closeAndRun = (fn) => {
+    setMenuOpen(false);
+    fn?.(data);
+  };
 
   return (
     <article className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-      <div className="flex items-center gap-1 mb-3">
+      <div className="flex items-center gap-1.5 mb-3">
         <p className="text-base font-semibold text-gray-900 flex-1">
           {formatDate(date)}
         </p>
+
         <span className="inline-flex items-center justify-center min-w-7 h-7 px-2 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold">
           {days}
         </span>
-        <button
-          onClick={() => onEdit(data)}
-          className="p-1 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors shrink-0"
-          aria-label="Редактировать"
-          title="Редактировать"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3zM4 20h16"
-            />
-          </svg>
-        </button>
-        <button
-          onClick={() => onDelete(data)}
-          className="p-1 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
-          aria-label="Удалить"
-          title="Удалить"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+
+        {/* Кнопка меню «три точки» */}
+        <div className="relative" ref={menuRef}>
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors shrink-0"
+            aria-label="Меню карточки"
+            aria-expanded={menuOpen}
+          >
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="12" cy="19" r="1.8" />
+            </svg>
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-30 text-sm">
+              {onArchive && (
+                <button
+                  onClick={() => closeAndRun(onArchive)}
+                  className="w-full text-left px-3 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                >
+                  Выполнено
+                </button>
+              )}
+              {onEdit && (
+                <button
+                  onClick={() => closeAndRun(onEdit)}
+                  className="w-full text-left px-3 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                >
+                  Редактировать
+                </button>
+              )}
+
+              <div className="my-1 border-t border-gray-200" />
+
+              {onDelete && (
+                <button
+                  onClick={() => closeAndRun(onDelete)}
+                  className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  Удалить
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <dl className="space-y-1.5 text-sm">

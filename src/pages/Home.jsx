@@ -4,11 +4,16 @@ import EventCard from '../components/EventCard';
 import Calendar from '../components/Calendar';
 import EventFormModal from '../components/EventFormModal';
 import Footer from '../components/Footer';
-import { loadEvents, saveEvents } from '../utils/storage';
+import {
+  loadEvents,
+  saveEvents,
+  loadArchivedEvents,
+  saveArchivedEvents,
+} from '../utils/storage';
 import { parseDate } from '../utils/date';
 
 const CALENDAR_YEAR = 2026;
-const CALENDAR_MONTH = 11; // декабрь (0-indexed)
+const CALENDAR_MONTH = 11;
 
 export default function Home() {
   const [events, setEvents] = useState(() => loadEvents());
@@ -61,6 +66,13 @@ export default function Home() {
     setEvents((prev) => prev.filter((e) => e !== event));
   };
 
+  const handleArchive = (event) => {
+    setEvents((prev) => prev.filter((e) => e !== event));
+
+    const archived = loadArchivedEvents();
+    saveArchivedEvents([...archived, event]);
+  };
+
   const handleImport = (data) => {
     setEvents(data);
   };
@@ -72,7 +84,6 @@ export default function Home() {
 
   return (
     <>
-      {/* pb-24 — запас снизу под плавающую кнопку и футер */}
       <div className="max-w-md mx-auto px-4 pt-8 pb-24">
         <div className="mb-6">
           <Calendar
@@ -95,6 +106,7 @@ export default function Home() {
                 data={event}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onArchive={handleArchive}
               />
             ))}
           </div>
@@ -103,7 +115,6 @@ export default function Home() {
 
       <Footer events={events} onImport={handleImport} />
 
-      {/* Плавающая кнопка добавления */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none">
         <div className="flex justify-end">
           <button
@@ -111,18 +122,8 @@ export default function Home() {
             className="pointer-events-auto w-14 h-14 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-lg"
             aria-label="Добавить адрес"
           >
-            <svg
-              className="w-7 h-7"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2.5}
-                d="M12 5v14M5 12h14"
-              />
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v14M5 12h14" />
             </svg>
           </button>
         </div>

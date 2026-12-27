@@ -1,5 +1,6 @@
 // src/components/Footer.jsx
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { downloadBackup, readBackupFile } from '../utils/backup';
 import { normalizeEvents } from '../utils/storage';
 
@@ -18,7 +19,7 @@ export default function Footer({ events, onImport }) {
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
-    e.target.value = ''; // чтобы можно было загрузить тот же файл повторно
+    e.target.value = '';
     if (!file) return;
 
     try {
@@ -44,21 +45,29 @@ export default function Footer({ events, onImport }) {
   };
 
   return (
-    <footer className="max-w-md mx-auto px-4 pb-8 pt-4 mt-4 border-t border-gray-200 ">
+    <footer className="max-w-md mx-auto px-4 pb-8 pt-4 mt-4 border-t border-gray-200">
       <div className="flex flex-col gap-2">
         <button
           onClick={handleExport}
-          className="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 active:bg-gray-200 transition-colors"
+          className="w-full py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 active:bg-gray-200 transition-colors"
         >
           Выгрузить
         </button>
+
         <button
           onClick={handleImportClick}
-          className="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 active:bg-gray-200 transition-colors"
+          className="w-full py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 active:bg-gray-200 transition-colors"
         >
           Загрузить
         </button>
-        
+
+        <Link
+          to="/archives"
+          className="block w-full py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium text-center hover:bg-gray-100 active:bg-gray-200 transition-colors"
+        >
+          Архив
+        </Link>
+
         <input
           ref={inputRef}
           type="file"

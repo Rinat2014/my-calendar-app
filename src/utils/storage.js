@@ -1,5 +1,6 @@
 // src/utils/storage.js
 const STORAGE_KEY = 'events';
+const ARCHIVE_KEY = 'archived_events';
 
 export function isValidEvent(e) {
   return (
@@ -32,9 +33,9 @@ export function normalizeEvents(arr) {
     }));
 }
 
-export function loadEvents() {
+function loadFromKey(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw === null) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -44,10 +45,26 @@ export function loadEvents() {
   }
 }
 
-export function saveEvents(events) {
+function saveToKey(key, events) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    localStorage.setItem(key, JSON.stringify(events));
   } catch (e) {
-    console.warn('Не удалось сохранить события в localStorage', e);
+    console.warn(`Не удалось сохранить в localStorage (${key})`, e);
   }
+}
+
+export function loadEvents() {
+  return loadFromKey(STORAGE_KEY);
+}
+
+export function saveEvents(events) {
+  saveToKey(STORAGE_KEY, events);
+}
+
+export function loadArchivedEvents() {
+  return loadFromKey(ARCHIVE_KEY);
+}
+
+export function saveArchivedEvents(events) {
+  saveToKey(ARCHIVE_KEY, events);
 }
